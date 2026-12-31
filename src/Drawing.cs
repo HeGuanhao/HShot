@@ -115,6 +115,7 @@ namespace HShot
     internal sealed class Edit
     {
         public readonly Source Input;
+        private Int32Rect initial;
         private readonly List<Mark> history = new List<Mark>();
         private int cursor;
         public Mark Last { get { return cursor == 0 ? null : history[cursor - 1]; } }
@@ -126,11 +127,26 @@ namespace HShot
             {
                 for (int i = cursor - 1; i >= 0; i--)
                     if (history[i].Kind == Tool.Crop) return history[i].Pixels(Input.Full);
-                return Input.Full;
+                return initial;
             }
         }
 
-        public Edit(Source input) { Input = input; }
+        public Edit(Source input) : this(input, input.Full) { }
+
+        public Edit(Source input, Int32Rect area)
+        {
+            Input = input;
+            SetFrame(area);
+        }
+
+        // Desktop marks are anchored to the frozen image, even as the selection is adjusted.
+        internal void SetFrame(Int32Rect area)
+        {
+            if (area.X < 0 || area.Y < 0 || area.Width < 1 || area.Height < 1 ||
+                (long)area.X + area.Width > Input.Full.Width || (long)area.Y + area.Height > Input.Full.Height)
+                throw new ArgumentException("选区超出了图片范围。");
+            initial = area;
+        }
 
         public void Add(Mark item)
         {

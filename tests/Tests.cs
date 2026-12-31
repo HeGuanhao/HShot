@@ -61,7 +61,7 @@ namespace HShot
         {
             var a = new Point(x, y);
             var b = new Point(dx, dy);
-            return new Mark { Kind = kind, Start = a, End = b, Size = 4, Color = System.Windows.Media.Colors.Red,
+            return new Mark { Kind = kind, Start = a, End = b, Size = 4, Color = Color.FromRgb(229, 60, 65),
                 Points = new List<Point> { a, b } };
         }
 
@@ -138,15 +138,24 @@ namespace HShot
         }
 
         [STAThread]
-        public static int Main()
+        public static int Main(string[] args)
         {
+            if (args.Length == 1 && args[0] == "--replace-self-test") return ReplaceSelfTest();
             int result = 1;
             var dispatcher = Dispatcher.CurrentDispatcher;
             dispatcher.BeginInvoke(new Action(async () =>
             {
                 try
                 {
-                    await Run(); await InterfaceTests();
+                    if (args.Length == 1 && args[0] == "--published") await PublishedTest();
+                    else if (args.Length == 1 && args[0] == "--native") await NativeTests();
+                    else if (args.Length == 1 && args[0] == "--scroll-window") await ScrollWindowTest();
+                    else
+                    {
+                        await Run(); await InterfaceTests();
+                        ScrollTests(); PreferenceTests(); UpdateTests(); await OverlayTests();
+                        RunningUpdateTest();
+                    }
                     Console.WriteLine("PASS: " + count);
                     result = 0;
                 }

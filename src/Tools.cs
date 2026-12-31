@@ -12,8 +12,8 @@ namespace HShot
     {
         private readonly Dictionary<Tool, Button> buttons = new Dictionary<Tool, Button>();
         private readonly List<Button> colors = new List<Button>();
-        private readonly string[] names = { "裁剪", "矩形", "箭头", "画笔", "马赛克", "遮盖", "文字" };
-        private readonly string[] tips =
+        internal static readonly string[] ToolNames = { "裁剪", "矩形", "箭头", "画笔", "马赛克", "遮盖", "文字" };
+        internal static readonly string[] ToolTips =
         {
             "拖出要保留的区域，松开生效。可撤销裁剪。",
             "在需要强调的位置拖出空心矩形。",
@@ -25,9 +25,7 @@ namespace HShot
         };
         private bool changingSize;
 
-        private void BuildToolbar()
-        {
-            var icons = new[]
+        internal static readonly string[] ToolIcons =
             {
                 "M5,1 L5,15 19,15 M1,5 L15,5 15,19",
                 "M2,3 H18 V17 H2 Z",
@@ -37,32 +35,35 @@ namespace HShot
                 "M2,4 H18 V16 H2 Z M2,9 L7,4 M2,15 L13,4 M7,16 L18,5 M13,16 L18,11",
                 "M2,6 V3 H18 V6 M10,3 V17 M6,17 H14"
             };
+        internal static readonly string[] ColorNames = { "红色", "橙色", "绿色", "蓝色", "紫色", "黑色", "白色" };
+        internal static readonly string[] Palette = { "#E53C41", "#E78111", "#008569", "#156AD9", "#8550C7", "#192F3F", "#FFFFFF" };
+
+        private void BuildToolbar()
+        {
             foreach (Tool tool in Enum.GetValues(typeof(Tool)))
             {
                 var id = tool;
                 var panel = new StackPanel { Orientation = Orientation.Horizontal };
-                var path = new Path { Data = Geometry.Parse(icons[(int)tool]), Width = 17, Height = 17, Stretch = Stretch.Uniform,
+                var path = new Path { Data = Geometry.Parse(ToolIcons[(int)tool]), Width = 17, Height = 17, Stretch = Stretch.Uniform,
                     StrokeThickness = 1.65, StrokeLineJoin = PenLineJoin.Round, StrokeStartLineCap = PenLineCap.Round,
                     StrokeEndLineCap = PenLineCap.Round, VerticalAlignment = VerticalAlignment.Center };
                 panel.Children.Add(path);
-                panel.Children.Add(new TextBlock { Text = names[(int)tool], Margin = new Thickness(7, 0, 0, 0),
+                panel.Children.Add(new TextBlock { Text = ToolNames[(int)tool], Margin = new Thickness(7, 0, 0, 0),
                     VerticalAlignment = VerticalAlignment.Center });
-                var b = new Button { Content = panel, Padding = new Thickness(11, 0, 11, 0), ToolTip = tips[(int)tool] };
-                System.Windows.Automation.AutomationProperties.SetName(b, names[(int)tool]);
+                var b = new Button { Content = panel, Padding = new Thickness(11, 0, 11, 0), ToolTip = ToolTips[(int)tool] };
+                System.Windows.Automation.AutomationProperties.SetName(b, ToolNames[(int)tool]);
                 b.Click += delegate { SetTool(id); };
                 buttons.Add(tool, b);
                 Find<StackPanel>("Tools").Children.Add(b);
             }
-            string[] titles = { "红色", "橙色", "绿色", "蓝色", "紫色", "黑色", "白色" };
-            string[] codes = { "#E53C41", "#E78111", "#008569", "#156AD9", "#8550C7", "#192F3F", "#FFFFFF" };
-            for (int i = 0; i < codes.Length; i++)
+            for (int i = 0; i < Palette.Length; i++)
             {
-                var c = (Color)ColorConverter.ConvertFromString(codes[i]);
+                var c = (Color)ColorConverter.ConvertFromString(Palette[i]);
                 var dot = new Ellipse { Fill = new SolidColorBrush(c), Width = 18, Height = 18,
                     Stroke = c == System.Windows.Media.Colors.White ? Brushes.LightGray : null };
-                var color = new Button { Content = dot, ToolTip = titles[i], Margin = new Thickness(0, 0, 2, 0),
+                var color = new Button { Content = dot, ToolTip = ColorNames[i], Margin = new Thickness(0, 0, 2, 0),
                     Width = 27, Height = 27, Padding = new Thickness(0), Tag = c };
-                System.Windows.Automation.AutomationProperties.SetName(color, titles[i]);
+                System.Windows.Automation.AutomationProperties.SetName(color, ColorNames[i]);
                 color.Click += delegate { canvas.Ink = c; HighlightColor(); };
                 colors.Add(color);
                 Find<StackPanel>("Swatches").Children.Add(color);
@@ -102,8 +103,8 @@ namespace HShot
                 var panel = (StackPanel)button.Content;
                 ((Path)panel.Children[0]).Stroke = button.Foreground;
             }
-            Find<TextBlock>("ToolName").Text = names[(int)tool];
-            Find<TextBlock>("Tip").Text = tips[(int)tool];
+            Find<TextBlock>("ToolName").Text = ToolNames[(int)tool];
+            Find<TextBlock>("Tip").Text = ToolTips[(int)tool];
             bool text = tool == Tool.Text, pixel = tool == Tool.Pixelate;
             bool canSetSize = tool != Tool.Cover && tool != Tool.Crop;
             Find<StackPanel>("Swatches").IsEnabled = canSetSize && !pixel;

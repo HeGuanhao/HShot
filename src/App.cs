@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using System.Windows.Interop;
+using System.Threading;
 using System.Windows.Markup;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -15,17 +15,38 @@ namespace HShot
 {
     internal static class App
     {
+        public static bool Restart;
+
         [STAThread]
         public static void Main(string[] args)
         {
             try
             {
-                var app = new Application { ShutdownMode = ShutdownMode.OnMainWindowClose };
-                var editor = new Editor();
-                editor.EnableShortcut();
-                if (args.Length == 1 && File.Exists(args[0]))
-                    editor.Window.Loaded += async delegate { await editor.OpenPath(args[0]); };
-                app.Run(editor.Window);
+                bool primary;
+                using (var instance = new Mutex(false, @"Local\HeGuanhao.HShot.Desktop", out primary))
+                using (var wake = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\HeGuanhao.HShot.Show"))
+                {
+                    bool tray = args.Length == 1 && args[0] == "--tray";
+                    bool file = args.Length == 1 && File.Exists(args[0]);
+                    if (!primary && !file) { if (!tray) wake.Set(); return; }
+                    var app = new Application { ShutdownMode = ShutdownMode.OnMainWindowClose };
+                    var editor = new Editor();
+                    app.MainWindow = editor.Window;
+                    RegisteredWaitHandle listener = null;
+                    if (primary)
+                    {
+                        editor.StartDesktop();
+                        listener = ThreadPool.RegisterWaitForSingleObject(wake,
+                            (s, timeout) => app.Dispatcher.BeginInvoke(new Action(editor.ShowMain)),
+                            null, Timeout.Infinite, false);
+                    }
+                    if (file) editor.Window.Loaded += async delegate { await editor.OpenPath(args[0]); };
+                    if (!tray) editor.Window.Show();
+                    try { app.Run(); }
+                    finally { if (listener != null) listener.Unregister(null); }
+                    GC.KeepAlive(instance);
+                }
+                if (Restart) System.Diagnostics.Process.Start(typeof(App).Assembly.Location);
             }
             catch (Exception error) { MessageBox.Show(error.Message, "HShot", MessageBoxButton.OK, MessageBoxImage.Error); }
         }
@@ -36,11 +57,9 @@ namespace HShot
         public readonly Window Window;
         private readonly CanvasView canvas = new CanvasView();
         private Edit edit;
-        private bool busy, hotkey;
+        private bool busy;
         private Mark savedPoint;
         private bool Unsaved { get { return edit != null && edit.Last != savedPoint; } }
-        private HwndSource host;
-        private IntPtr hwnd;
 
         private T Find<T>(string name) where T : FrameworkElement
         {
@@ -78,6 +97,8 @@ namespace HShot
             canvas.EnterText = AddText;
             BuildToolbar();
             InitOutput();
+            Click("Settings", ShowSettings);
+            Click("Web", WebHelp);
             Click("Grab", async () => await Capture());
             Click("StartGrab", async () => await Capture());
             Click("StartOpen", OpenFile);
@@ -91,12 +112,11 @@ namespace HShot
             Click("Prev", async () => await Turn(-1));
             Click("Next", async () => await Turn(1));
             Window.PreviewKeyDown += KeyDown;
-            Window.Closing += (s, e) => { e.Cancel = busy || !CanReplace(); };
+            Window.Closing += OnClosing;
             Window.Closed += delegate
             {
                 if (edit != null) edit.Input.Dispose();
-                if (hotkey) Native.UnregisterHotKey(hwnd, Native.HotKeyId);
-                if (host != null) host.RemoveHook(OnMessage);
+                StopDesktop();
             };
             Window.PreviewDragOver += (s, e) =>
             {
@@ -109,34 +129,6 @@ namespace HShot
                 if (files != null && files.Length > 0) await OpenPath(files[0]);
             };
             SetDocument(null);
-        }
-
-        public void EnableShortcut()
-        {
-            Window.SourceInitialized += delegate
-            {
-                hwnd = new WindowInteropHelper(Window).Handle;
-                host = HwndSource.FromHwnd(hwnd);
-                host.AddHook(OnMessage);
-                hotkey = Native.RegisterHotKey(hwnd, Native.HotKeyId, 0x4001, 0x51); // MOD_NOREPEAT | ALT, Q
-                if (!hotkey)
-                {
-                    Find<Button>("Grab").Content = "截屏";
-                    Find<TextBlock>("Intro").Text = "Alt + Q 被占用。点击下方按钮，或将文件拖到这里。";
-                    Status("全局快捷键 Alt + Q 不可用，仍可点击截屏。");
-                }
-            };
-        }
-
-        private IntPtr OnMessage(IntPtr handle, int message, IntPtr key, IntPtr data, ref bool handled)
-        {
-            if (message == Native.Message && key.ToInt32() == Native.HotKeyId)
-            {
-                handled = true;
-                if (!busy && Window.IsEnabled && Window.IsVisible && Window.OwnedWindows.Count == 0)
-                    Window.Dispatcher.BeginInvoke(new Action(async () => await Capture()));
-            }
-            return IntPtr.Zero;
         }
 
         private bool CanReplace()
@@ -209,26 +201,35 @@ namespace HShot
 
         private async Task Capture()
         {
-            if (busy || !CanReplace()) return;
-            await Work("正在截取屏幕…", async () =>
+            if (busy || Window.OwnedWindows.Count > 0 || !Window.IsEnabled) return;
+            busy = true;
+            bool hide = Window.IsVisible && Window.IsActive && Window.WindowState != WindowState.Minimized;
+            bool finished = false;
+            try
             {
-                BitmapSource captured;
-                var before = Window.WindowState;
-                try
+                if (hide) Window.Hide();
+                await Task.Delay(hide ? 175 : 100);
+                var previous = Native.GetForegroundWindow();
+                var session = ScreenCapture.Start(settings.Snap, Window.Resources);
+                await session.Run();
+                finished = session.Finished;
+                Status(session.Result);
+                if (finished && previous != IntPtr.Zero) Native.SetForegroundWindow(previous);
+            }
+            catch (Exception error)
+            {
+                MessageBox.Show(error.Message, "HShot · 截图未完成", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+            finally
+            {
+                busy = false;
+                if (hide && (!finished || tray == null || !settings.MinimizeToTray))
                 {
-                    Window.Hide();
-                    await Task.Delay(180);
-                    captured = ScreenCapture.SelectArea();
-                }
-                finally
-                {
-                    Window.WindowState = before == WindowState.Minimized ? WindowState.Normal : before;
+                    Window.ShowActivated = !finished;
                     Window.Show();
-                    Window.Activate();
+                    Window.ShowActivated = true;
                 }
-                if (captured == null) { Status("已取消截屏"); return; }
-                SetDocument(Source.Image(captured, "屏幕截图"));
-            });
+            }
         }
 
         private async void OpenFile()

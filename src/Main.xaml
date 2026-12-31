@@ -89,6 +89,8 @@
           <Button x:Name="Grab" Style="{StaticResource Primary}" Content="截屏   Alt + Q"/>
           <Button x:Name="OpenFile" Content="打开文件" ToolTip="选择图片或 PDF    Ctrl + O"/>
           <Button x:Name="Paste" Content="粘贴" ToolTip="从剪贴板读取图片    Ctrl + V"/>
+          <Button x:Name="Web" Content="网页高清" Foreground="{StaticResource Teal}" ToolTip="在 Chrome 或 Edge 里按目标尺寸重绘网页"/>
+          <Button x:Name="Settings" Content="设置" ToolTip="快捷键、托盘和自动更新"/>
         </StackPanel>
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" x:Name="Actions">
           <Button x:Name="Copy" Style="{StaticResource Outline}" Content="复制图片" ToolTip="复制已合成的图像    Ctrl + C"/>
@@ -123,13 +125,13 @@
                 <Path Data="M20,42 L32,28 42,35 57,20 65,29" Stroke="#007569" StrokeThickness="3.5" StrokeLineJoin="Round"/>
               </Canvas>
             </Viewbox>
-            <TextBlock Text="截取屏幕，或打开图片和 PDF" HorizontalAlignment="Center" FontWeight="Bold" FontSize="23"/>
-            <TextBlock x:Name="Intro" Text="按 Alt + Q 开始截图，也可以把文件拖到这里。" FontSize="14" Margin="0,12,0,25" HorizontalAlignment="Center" Foreground="{StaticResource Muted}"/>
+            <TextBlock Text="截屏后，在选区下方直接标注" HorizontalAlignment="Center" FontWeight="Bold" FontSize="23"/>
+            <TextBlock x:Name="Intro" Text="按 Alt + Q，单击选窗口或拖动框选。也可拖入图片或 PDF。" TextWrapping="Wrap" TextAlignment="Center" FontSize="14" Margin="0,12,0,25" HorizontalAlignment="Center" Foreground="{StaticResource Muted}"/>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
               <Button x:Name="StartGrab" Content="开始截图" Style="{StaticResource Primary}" Width="123" Height="39"/>
               <Button x:Name="StartOpen" Content="打开文件" Style="{StaticResource Outline}" Width="123" Height="39" Margin="6,0,0,0"/>
             </StackPanel>
-            <Button x:Name="Example" Content="用示例 PDF 试试高清导出  →" FontSize="13" Margin="0,15,0,0" HorizontalAlignment="Center" Foreground="{StaticResource Teal}"/>
+            <Button x:Name="Example" Content="用示例 PDF 试试高清导出  →" ToolTip="打开内置示例报告" FontSize="13" Margin="0,15,0,0" HorizontalAlignment="Center" Foreground="{StaticResource Teal}"/>
           </StackPanel>
         </Border>
       </Grid>

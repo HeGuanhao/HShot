@@ -20,7 +20,7 @@ namespace HShot
 
         static void Snapshot(Window window, int w, int h, string name)
         {
-            var root = (Grid)window.Content;
+            var root = (FrameworkElement)window.Content;
             var size = new Size(w, h);
             root.Measure(size);
             root.Arrange(new Rect(size));
@@ -35,9 +35,12 @@ namespace HShot
         {
             var desk = new Box(0, 0, 3200, 1080);
             var front = new Box(300, 60, 720, 560);
-            var windows = new List<Box> { front, new Box(0, 0, 1600, 1080) };
-            Check(ScreenCapture.Pick(windows, new Pixel(500, 90), desk) == front, "topmost window wins");
-            Check(ScreenCapture.Pick(windows, new Pixel(2320, 720), desk) == desk, "fallback monitor");
+            var windows = new List<Target> {
+                new Target(new IntPtr(1), front, "窗口"),
+                new Target(new IntPtr(2), new Box(0, 0, 1600, 1080), "窗口")
+            };
+            Check(SmartPick.Front(windows, new Pixel(500, 90), desk).Bounds == front, "topmost window wins");
+            Check(SmartPick.Front(windows, new Pixel(2320, 720), desk).Bounds == desk, "fallback monitor");
             Check(ScreenCapture.Span(new Pixel(330, 470), new Pixel(-1, 10), desk) == new Box(0, 10, 331, 461), "clip reverse drag to desktop");
             Check(ScreenCapture.Span(new Pixel(-1700, 20), new Pixel(-1400, 240), new Box(-1600, 0, 3200, 1080))
                 == new Box(-1600, 20, 201, 221), "negative secondary monitor coordinates");

@@ -169,15 +169,7 @@ namespace HShot
                 string size = image.PixelWidth + " × " + image.PixelHeight + " px";
                 if (copy)
                 {
-                    using (var stream = new MemoryStream())
-                    {
-                        Edit.SavePng(image, stream);
-                        stream.Position = 0;
-                        var data = new DataObject();
-                        data.SetImage(image);
-                        data.SetData("PNG", stream, false);
-                        Clipboard.SetDataObject(data, true);
-                    }
+                    CopyImage(image);
                     Status("已复制图片    " + size);
                 }
                 else
@@ -187,6 +179,19 @@ namespace HShot
                 }
                 savedPoint = edit.Last;
             });
+        }
+
+        internal static void CopyImage(BitmapSource image)
+        {
+            using (var stream = new MemoryStream())
+            {
+                Edit.SavePng(image, stream);
+                stream.Position = 0;
+                var data = new DataObject();
+                data.SetImage(image);
+                data.SetData("PNG", stream, false);
+                Clipboard.SetDataObject(data, true);
+            }
         }
 
         internal static void SaveToFile(BitmapSource image, string path)

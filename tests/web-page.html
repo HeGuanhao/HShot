@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>服务概览 · HShot 测试样例</title>
+<style>
+  * { box-sizing: border-box }
+  html { scrollbar-width:none }
+  body { min-height:1800px; margin:0; color:#173248; font:15px/1.5 "Segoe UI","Microsoft YaHei UI",sans-serif; background:#f3f6fa }
+  header { height:66px; padding:0 calc((100% - 900px) / 2); display:flex; align-items:center; gap:30px; background:#122e41; color:#bfcfd9 }
+  header b {font-size:21px;color:white;letter-spacing:1px}
+  header i {background:#0abb93;display:inline-block; width:13px;height:13px;margin-right:10px;border-radius:4px}
+  header strong {color:white;line-height:63px;border-bottom:3px solid #10bf96}
+  header span:last-child {margin-left:auto;font-size:13px}
+  main {width:900px;margin:0 auto}
+  nav {height:84px;display:flex;align-items:center;justify-content:space-between;font-weight:600;font-size:22px}
+  nav span {font-weight:400;font-size:14px;color:#507080}
+  section,article {width:900px;background:#fff;border-radius:12px;box-shadow:0 1px 4px #152e4112}
+  section {position:relative;height:300px}
+  h2 {position:absolute;top:23px;left:30px;margin:0;font-size:19px;font-weight:600}
+  small {color:#637c8c}
+  .good {position:absolute;top:23px;right:30px;color:#00775e;font-size:13px;padding:4px 12px;background:#def6ed;border-radius:18px}
+  dl {position:absolute;left:30px;top:80px;display:flex;gap:64px;margin:0}
+  dt {font-size:14px;color:#577081}
+  dd {font-family:"Segoe UI",sans-serif;font-size:32px;margin:0;font-weight:600}
+  dl div:first-child dd {color:#007864}
+  svg {position:absolute;bottom:15px;left:30px}
+  h3 {display:flex;justify-content:space-between;align-items:center;margin:27px 0 18px}
+  article {padding:20px 28px; min-height:240px}
+  .line {padding:17px 0;border-bottom:1px solid #e8edf2;display:grid;grid-template-columns: 2fr 1fr 1fr 1fr;}
+  .line b {color:#007864}
+  #box {width:720px;height:280px;margin-top:96px;overflow:auto;scrollbar-width:none;overscroll-behavior:contain;}
+  #box>div {height:148px; padding:30px; font-size:21px;color:white;font-weight:600;}
+  footer {position:absolute;top:1690px;width:900px;height:110px;background:#086652;color:white;text-align:center;padding:29px;}
+</style>
+<header><b><i></i>HCloud</b><strong>概览</strong><span>服务监控</span><span>日志查询</span><span>示例工作区　/　华东 1</span></header>
+<main>
+  <nav>服务概览<span>最近 24 小时　▾</span></nav>
+  <section>
+    <h2>请求性能　<small>API / v2</small></h2><span class="good">●　运行正常</span>
+    <dl>
+      <div><dt>响应时间中位数</dt><dd>52 ms</dd></div>
+      <div><dt>成功率</dt><dd>99.98%</dd></div>
+      <div><dt>请求总量</dt><dd>186,420</dd></div>
+    </dl>
+    <svg width="840" height="105" viewBox="0 0 840 105">
+      <defs><linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#16af8e" stop-opacity=".3"/><stop offset="100%" stop-color="#16af8e" stop-opacity=".02"/></linearGradient></defs>
+      <path stroke="#e5ecef" d="M0 8H840 M0 44H840 M0 80H840"/>
+      <path d="M0 56 42 48 84 57 126 23 168 41 210 36 252 17 294 56 336 39 378 46 420 27 462 30 504 11 546 41 588 27 630 14 672 34 714 48 756 27 798 36 840 18V80H0Z" fill="url(#fill)"/>
+      <path stroke="#038770" stroke-width="2.5" stroke-linejoin="round" fill="none" d="M0 56 42 48 84 57 126 23 168 41 210 36 252 17 294 56 336 39 378 46 420 27 462 30 504 11 546 41 588 27 630 14 672 34 714 48 756 27 798 36 840 18"/>
+      <g fill="#697f90" font-size="12"><text y="100">00:00</text><text y="100" x="397">12:00</text><text y="100" x="806">24:00</text></g>
+    </svg>
+  </section>
+  <h3>服务明细 <small>示例数据</small></h3>
+  <article>
+    <div class="line"><small>服务名称</small><small>状态</small><small>延迟</small><small>可用性</small></div>
+    <div class="line"><span>查询接口</span><b>正常</b><span>32 ms</span><span>99.99%</span></div>
+    <div class="line"><span>数据同步</span><b>正常</b><span>56 ms</span><span>99.96%</span></div>
+    <div class="line"><span>报表导出</span><b>正常</b><span>78 ms</span><span>99.98%</span></div>
+  </article>
+  <div id="box">
+    <div style="background:#165384">01　设备接入</div>
+    <div style="background:#006e61">02　数据清洗</div>
+    <div style="background:#8450a1">03　传输</div>
+    <div style="background:#c35123">04　数据处理</div>
+    <div style="background:#246db0">05　生成报表</div>
+    <div style="background:#258e75">06　归档</div>
+  </div>
+  <footer>服务概览　·　示例结束</footer>
+</main>
+</html>
